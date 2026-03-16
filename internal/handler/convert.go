@@ -60,6 +60,8 @@ func (h *convertHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 
 	originalName := header.Filename
 	ext := strings.ToLower(filepath.Ext(originalName))
+	// Target format is derived from the input extension — the client-supplied 'format'
+	// field in the form is intentionally ignored (server is authoritative on format mapping).
 	targetExt, ok := allowedExts[ext]
 	if !ok {
 		http.Error(w, "Unsupported file type. Upload a PDF, .docx, or .doc.", http.StatusUnsupportedMediaType)

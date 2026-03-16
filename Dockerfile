@@ -1,7 +1,10 @@
 # Stage 1: Build
 FROM golang:1.25 AS builder
 WORKDIR /app
-COPY go.mod ./
+# Copy module files first for layer caching — go mod download is a no-op with no deps
+# but the layer structure is correct for when dependencies are added.
+COPY go.mod go.sum ./
+RUN go mod download
 COPY . .
 RUN CGO_ENABLED=0 GOOS=linux go build -o docbridge ./cmd/server
 

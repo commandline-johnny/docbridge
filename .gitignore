@@ -1,4 +1,5 @@
 .env
 docbridge
+docbridge.exe
 *.test
 CLAUDE.md

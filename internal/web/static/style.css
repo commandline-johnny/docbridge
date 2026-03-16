@@ -1,0 +1,158 @@
+/* === Reset & Base === */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background: #f5f5f7;
+  color: #1d1d1f;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* === Layout === */
+.container {
+  width: 100%;
+  max-width: 520px;
+  padding: 2rem 1.5rem;
+}
+
+header {
+  text-align: center;
+  margin-bottom: 2rem;
+}
+
+h1 {
+  font-size: 2rem;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+}
+
+.tagline {
+  color: #6e6e73;
+  margin-top: 0.4rem;
+  font-size: 0.95rem;
+}
+
+/* === Drop Zone === */
+.drop-zone {
+  border: 2px dashed #c7c7cc;
+  border-radius: 16px;
+  padding: 3rem 2rem;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+  background: #fff;
+}
+
+.drop-zone:hover,
+.drop-zone.drag-over {
+  border-color: #0071e3;
+  background: #f0f6ff;
+}
+
+.drop-zone:focus-visible {
+  outline: 3px solid #0071e3;
+  outline-offset: 2px;
+}
+
+.drop-icon { font-size: 2.5rem; margin-bottom: 0.75rem; }
+.drop-primary { font-size: 1.1rem; font-weight: 600; }
+.drop-secondary { color: #6e6e73; margin-top: 0.4rem; font-size: 0.9rem; }
+.browse-link { color: #0071e3; text-decoration: underline; cursor: pointer; }
+.drop-types { color: #aeaeb2; font-size: 0.8rem; margin-top: 0.5rem; }
+
+/* === File Info === */
+.file-info {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #fff;
+  border: 1px solid #d1d1d6;
+  border-radius: 10px;
+  padding: 0.75rem 1rem;
+  margin-top: 1rem;
+}
+
+.file-name { font-size: 0.9rem; color: #1d1d1f; word-break: break-all; }
+.clear-btn {
+  background: none; border: none; cursor: pointer; color: #aeaeb2;
+  font-size: 1rem; padding: 0 0.25rem; flex-shrink: 0;
+}
+.clear-btn:hover { color: #1d1d1f; }
+
+/* === Format Row === */
+.format-row {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 1.25rem;
+}
+
+.format-label { font-size: 0.9rem; font-weight: 500; color: #6e6e73; }
+.radio-label { display: flex; align-items: center; gap: 0.35rem; font-size: 0.95rem; cursor: pointer; }
+.radio-label input { accent-color: #0071e3; }
+
+/* === Convert Button === */
+.convert-btn {
+  display: block;
+  width: 100%;
+  margin-top: 1.5rem;
+  padding: 0.85rem;
+  font-size: 1rem;
+  font-weight: 600;
+  color: #fff;
+  background: #0071e3;
+  border: none;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.convert-btn:hover { background: #0077ed; }
+.convert-btn:active { background: #005bbf; }
+.convert-btn:disabled { background: #b3b3b3; cursor: not-allowed; }
+
+/* === Spinner === */
+.spinner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+  color: #6e6e73;
+  font-size: 0.9rem;
+}
+
+.spinner-ring {
+  width: 22px; height: 22px;
+  border: 3px solid #d1d1d6;
+  border-top-color: #0071e3;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* === Error === */
+.error-msg {
+  margin-top: 1rem;
+  padding: 0.75rem 1rem;
+  background: #fff2f2;
+  border: 1px solid #ffb3b3;
+  border-radius: 10px;
+  color: #c0392b;
+  font-size: 0.9rem;
+}
+
+/* === Disclaimer === */
+.disclaimer {
+  margin-top: 1.5rem;
+  text-align: center;
+  font-size: 0.8rem;
+  color: #aeaeb2;
+}
+
+/* === Utility === */
+.hidden { display: none !important; }

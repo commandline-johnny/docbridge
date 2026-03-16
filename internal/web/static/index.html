@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>docbridge</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>docbridge</h1>
+      <p class="tagline">Convert between PDF and Word — drop a file to get started.</p>
+    </header>
+
+    <main>
+      <div id="drop-zone" class="drop-zone" role="button" tabindex="0" aria-label="Drop file here or click to browse">
+        <div class="drop-icon" aria-hidden="true">📄</div>
+        <p class="drop-primary">Drop your file here</p>
+        <p class="drop-secondary">or <span class="browse-link">click to browse</span></p>
+        <p class="drop-types">PDF, .docx, or .doc accepted</p>
+        <input type="file" id="file-input" accept=".pdf,.docx,.doc" hidden />
+      </div>
+
+      <div id="file-info" class="file-info hidden">
+        <span id="file-name" class="file-name"></span>
+        <button id="clear-btn" class="clear-btn" aria-label="Remove file">✕</button>
+      </div>
+
+      <div id="format-row" class="format-row hidden">
+        <span class="format-label">Convert to:</span>
+        <label class="radio-label">
+          <input type="radio" name="format" value="pdf" id="fmt-pdf" /> PDF
+        </label>
+        <label class="radio-label">
+          <input type="radio" name="format" value="docx" id="fmt-docx" /> Word (.docx)
+        </label>
+      </div>
+
+      <button id="convert-btn" class="convert-btn hidden" type="button">Convert &amp; Download</button>
+
+      <div id="spinner" class="spinner hidden" aria-live="polite" aria-label="Converting…">
+        <div class="spinner-ring"></div>
+        <span>Converting…</span>
+      </div>
+
+      <p id="error-msg" class="error-msg hidden" role="alert"></p>
+
+      <p class="disclaimer">Conversion quality depends on the source file's formatting.</p>
+    </main>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

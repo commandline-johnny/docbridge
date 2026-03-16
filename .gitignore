@@ -1,0 +1,4 @@
+.env
+docbridge
+*.test
+CLAUDE.md

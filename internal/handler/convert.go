@@ -108,6 +108,7 @@ func (h *convertHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 
 	// Set Content-Disposition manually. Do NOT also set Content-Type — http.ServeContent
 	// derives it from result.DownloadName and setting it twice produces duplicate headers.
-	w.Header().Set("Content-Disposition", fmt.Sprintf(`attachment; filename="%s"`, result.DownloadName))
+	safeName := strings.NewReplacer(`"`, "", `\`, "").Replace(result.DownloadName)
+	w.Header().Set("Content-Disposition", fmt.Sprintf(`attachment; filename="%s"`, safeName))
 	http.ServeContent(w, r, result.DownloadName, time.Time{}, outFile)
 }

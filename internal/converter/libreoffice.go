@@ -59,7 +59,7 @@ func (c *Converter) Convert(ctx context.Context, inPath, targetExt, originalName
 	}
 
 	if err := c.run(ctx, "soffice", args); err != nil {
-		if ctx.Err() != nil {
+		if errors.Is(ctx.Err(), context.DeadlineExceeded) {
 			return Result{}, fmt.Errorf("%w: %v", ErrTimeout, ctx.Err())
 		}
 		return Result{}, fmt.Errorf("%w: %v", ErrConversionFailed, err)

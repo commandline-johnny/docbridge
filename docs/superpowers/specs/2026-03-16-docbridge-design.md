@@ -31,12 +31,13 @@ Browser → Flask (Python 3.12) → LibreOffice headless → Flask → Browser
            /tmp (ephemeral, auto-cleaned)
 ```
 
-Single Docker container. No database. No external services. Two HTTP routes:
+Single Docker container. No database. No external services. Three HTTP routes:
 
 | Route | Method | Purpose |
 |---|---|---|
 | `/` | GET | Serve frontend |
 | `/convert` | POST | Accept file upload, return converted file |
+| `/health` | GET | Health check — returns `200 OK` (for Docker healthcheck and future load balancers) |
 
 ## Frontend
 
@@ -49,7 +50,10 @@ Single-page HTML/CSS/JS — no framework, served by Flask.
 - "Convert to" radio: Word / PDF (only the valid opposite direction is selectable)
 - Spinner/progress indicator during conversion
 - On success: download triggers automatically, UI resets to ready state
-- On error: friendly message — "Something went wrong — try a different file"
+- On error: distinguish failure modes with actionable messages:
+  - Timeout: "This file took too long to convert — it may be too complex or large."
+  - Format/corrupt: "Couldn't convert this file — it may be damaged or unsupported."
+  - Generic server error: "Something went wrong on our end — please try again."
 - Disclaimer beneath the button: *"Conversion quality depends on the source file's formatting."*
 - File size enforced client-side (UI warning) and server-side (HTTP 413)
 
@@ -61,24 +65,29 @@ Single-page HTML/CSS/JS — no framework, served by Flask.
 
 **File lifecycle:**
 1. File received via `multipart/form-data` POST
-2. Written to `tempfile.NamedTemporaryFile` in `/tmp`
+2. Written to `tempfile.NamedTemporaryFile` in `/tmp` — **must be created with the correct file extension** (e.g. `suffix=".pdf"`) so LibreOffice can determine format correctly
 3. LibreOffice converts: `soffice --headless --convert-to <ext> --outdir /tmp <infile>`
-4. Output file streamed back as `Content-Disposition: attachment`
-5. Both temp files deleted in a `finally` block — guaranteed regardless of success/error
+4. Output path resolved explicitly (derived from input stem + new extension) — not assumed
+5. Output file streamed back as `Content-Disposition: attachment`
+6. Both temp files deleted in a `finally` block — guaranteed regardless of success/error
 
 **Validation:**
 - Allowed MIME types: `application/pdf`, `application/vnd.openxmlformats-officedocument.wordprocessingml.document`, `application/msword`
 - File extension check (defense in depth)
 - Max file size: configurable via `MAX_FILE_MB` env var (default: 50)
 - Conversion timeout: configurable via `CONVERT_TIMEOUT_SEC` env var (default: 60)
+- **Note on MIME spoofing:** Client-supplied MIME type and extension are both untrustworthy. Server-side magic byte inspection (e.g. `python-magic`) would be the next security layer — deferred for v1, acceptable risk for a local tool, required before any public SaaS deployment.
+
+**Concurrency note:** LibreOffice headless uses a lock file and is not designed for concurrent invocations. For a local single-user tool this is acceptable. For SaaS, a conversion queue or per-request `--userinstallation` flag is required. This is a known limitation.
 
 ## Docker
 
 - Base image: `python:3.12-slim` with `libreoffice` installed via apt
 - Runs as non-root user inside container
-- Port `5000` exposed (host mapping configurable)
+- Port `5000` exposed, mapped to `8080` on host by default (`8080:5000`)
 - Started with `docker compose up` or `docker run`
 - No volumes — stateless
+- `docker-compose.yml` defines: service `docbridge`, build context `.`, port mapping, env var passthrough, and a `HEALTHCHECK` hitting `/health`
 
 ## Configuration (env vars)
 
@@ -86,7 +95,9 @@ Single-page HTML/CSS/JS — no framework, served by Flask.
 |---|---|---|
 | `MAX_FILE_MB` | `50` | Maximum upload file size |
 | `CONVERT_TIMEOUT_SEC` | `60` | LibreOffice subprocess timeout |
-| `FLASK_ENV` | `production` | Flask environment |
+| `FLASK_DEBUG` | `0` | Set to `1` for debug mode (never in production) |
+
+Env vars are passed via `docker-compose.yml` `environment:` block in local dev. For future deployment, use `--env-file .env` or platform secrets injection. A `.env.example` file will be committed; `.env` will be gitignored.
 
 ## Future SaaS Considerations
 
